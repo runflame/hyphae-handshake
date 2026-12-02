@@ -6,7 +6,7 @@ use hyphae_handshake::customization::{HandshakeInfo, PayloadDriver};
 use hyphae_handshake::Error;
 use hyphae_handshake::{customization::SyncHandshakeConfig, quic::HYPHAE_H_V1_QUIC_V1_VERSION};
 use quinn_proto::{crypto::ServerConfig as CryptoServerConfig, transport_parameters::TransportParameters, ConnectionId, Side};
-use rand_core::OsRng;
+use rand::{rngs::StdRng, SeedableRng};
 
 use crate::RustCryptoBackend;
 use crate::HandshakeBuilder;
@@ -26,14 +26,15 @@ async fn quinn_echo_test() {
 }
 
 async fn quinn_echo_test_proto(protocol: &str) {
-    let initiator_s = RustCryptoBackend.new_secret_key(&mut OsRng);
+    let mut rng = StdRng::seed_from_u64(0);
+    let initiator_s = RustCryptoBackend.new_secret_key(&mut rng);
     let client_crypto = 
         HandshakeBuilder::new(protocol)
         .with_static_key(&initiator_s)
         .build(RustCryptoBackend)
         .unwrap();
     
-    let responder_s = RustCryptoBackend.new_secret_key(&mut OsRng);
+    let responder_s = RustCryptoBackend.new_secret_key(&mut rng);
     let server_crypto = 
         HandshakeBuilder::new(protocol)
         .with_static_key(&responder_s)
