@@ -36,3 +36,4 @@ snow = "0.10.3"
 rand = { version = "0.10", features = ["std_rng"] }
 hmac = "0.13"
 hkdf = "0.13"
+hex-literal = "1"
